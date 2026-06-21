@@ -119,6 +119,15 @@ const services = [
   },
 ];
 
+const initialFormData = {
+  fullName: "",
+  email: "",
+  phone: "",
+  businessName: "",
+  service: "",
+  message: "",
+};
+
 // ── Footer ────────────────────────────────────────────────────────────────────
 function Footer() {
   // Nota: Asegúrate de que 'socialLinks' llegue por props o esté definido globalmente.
@@ -387,8 +396,7 @@ function AboutCarousel() {
   );
 }
 
-function MobileCarousel() {
-
+function MobileCarousel({ onStart }: { onStart: (serviceTitle: string) => void }) {
   const [current, setCurrent] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
@@ -456,10 +464,14 @@ function MobileCarousel() {
                   <span className="text-white/25 text-[10px] font-light">/mes</span>
                 </div>
               </div>
-              <a href="#contacto" className="text-[8px] uppercase tracking-[0.3em] text-white/30 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onStart(s.title)}
+                className="text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white/70 transition-colors duration-300 flex items-center gap-1"
+              >
                 Empezar
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3 h-3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </a>
+              </button>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -489,7 +501,6 @@ function MobileCarousel() {
     </div>
   );
 }
-
 
 function ServicesToast({ visible }: { visible: boolean }) {
   const [show, setShow] = useState(false);
@@ -582,6 +593,87 @@ export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedTech, setSelectedTech] = useState<any>(null);
   const [servicesVisible, setServicesVisible] = useState(false);
+  const [isServiceFormOpen, setIsServiceFormOpen] = useState(false);
+  const [formStatus, setFormStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitSuccessful, setIsSubmitSuccessful] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
+
+  const resetServiceForm = () => {
+    setFormData(initialFormData);
+    setFormStatus("");
+    setIsSubmitting(false);
+    setIsSubmitSuccessful(false);
+  };
+
+  const openServiceForm = (serviceTitle: string) => {
+    setFormStatus("");
+    setIsSubmitting(false);
+    setIsSubmitSuccessful(false);
+    setFormData({
+      ...initialFormData,
+      service: serviceTitle,
+    });
+    setIsServiceFormOpen(true);
+  };
+
+  const closeServiceForm = () => {
+    setIsServiceFormOpen(false);
+    resetServiceForm();
+  };
+
+  const handleFormChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target;
+
+    if (formStatus || isSubmitSuccessful) {
+      setFormStatus("");
+      setIsSubmitSuccessful(false);
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleServiceSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setIsSubmitSuccessful(false);
+    setFormStatus("");
+
+    const selectedService = services.find((service) => service.title === formData.service);
+
+    const serviceRequestPayload = {
+      ...formData,
+      planPriceMonthly: selectedService?.price || "",
+      submittedAt: new Date().toISOString(),
+      source: "Horizon Solutions Website",
+    };
+
+    try {
+      console.log("Solicitud de servicio lista para backend:", serviceRequestPayload);
+
+      // TODO BACKEND:
+      // Reemplazar el console.log por el fetch real hacia la API.
+
+      await new Promise((resolve) => setTimeout(resolve, 700));
+
+      setIsSubmitSuccessful(true);
+      setFormStatus("Solicitud enviada correctamente. Nuestro equipo revisará la información y se pondrá en contacto próximamente.");
+    } catch (error) {
+      console.error("Error al enviar la solicitud:", error);
+      setIsSubmitSuccessful(false);
+      setFormStatus("No se pudo enviar la solicitud. Inténtalo nuevamente.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
 
   
@@ -647,10 +739,28 @@ useEffect(() => {
     { name: 'Contáctanos', href: '#contacto' },
   ];
 
+  const currentService = services.find((service) => service.title === formData.service);
+  const formGlowFrom = currentService?.glowFrom || "#22D3EE";
+  const formGlowTo = currentService?.glowTo || "#6366F1";
+
   if (!isMounted) return <div className="bg-[#050505] min-h-screen" />;
 
   return (
     <main className="relative bg-[#050505] overflow-x-hidden font-sans antialiased text-white selection:bg-[#6366F1]/30">
+      <style>{`
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        textarea:-webkit-autofill,
+        textarea:-webkit-autofill:hover,
+        textarea:-webkit-autofill:focus {
+          -webkit-box-shadow: 0 0 0 1000px rgba(8, 8, 12, 0.96) inset !important;
+          -webkit-text-fill-color: #ffffff !important;
+          caret-color: #ffffff !important;
+          border-color: var(--form-glow-from, rgba(255, 255, 255, 0.1)) !important;
+          transition: background-color 9999s ease-in-out 0s !important;
+        }
+      `}</style>
       <NebulaScene />
 
       {/* NAV BAR */}
@@ -879,7 +989,7 @@ useEffect(() => {
               </h2>
             </div>
             <div className="md:hidden pointer-events-auto">
-              <MobileCarousel />
+              <MobileCarousel onStart={openServiceForm} />
             </div>
             <div className="hidden md:grid md:grid-cols-3 gap-5 pointer-events-auto">
               {services.map((service, i) => (
@@ -932,12 +1042,16 @@ useEffect(() => {
                         <span className="text-white/25 text-[10px] font-light">/mes</span>
                       </div>
                     </div>
-                    <a href="#contacto" className="text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white/70 transition-colors duration-300 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openServiceForm(service.title)}
+                      className="text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white/70 transition-colors duration-300 flex items-center gap-1"
+                    >
                       Empezar
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3 h-3">
                         <path d="M5 12h14M12 5l7 7-7 7"/>
                       </svg>
-                    </a>
+                    </button>
                   </div>
                 </motion.div>
               ))}
@@ -1039,6 +1153,237 @@ useEffect(() => {
           </>
         )}
       </AnimatePresence>
+      {/* MODAL FORMULARIO DE SERVICIO */}
+      <AnimatePresence>
+        {isServiceFormOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 z-[500] bg-black/70 backdrop-blur-md"
+              onClick={closeServiceForm}
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 24 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-0 z-[501] flex items-center justify-center px-4 py-8 pointer-events-none"
+            >
+              <div
+                className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6 md:p-8 pointer-events-auto"
+                style={{
+                  "--form-glow-from": formGlowFrom,
+                  "--form-glow-to": formGlowTo,
+                  background: "rgba(8,8,12,0.88)",
+                  backdropFilter: "blur(32px)",
+                  boxShadow: `inset 0 0 0 1px ${formGlowFrom}45, 0 0 80px ${formGlowFrom}24`,
+                } as React.CSSProperties}
+              >
+                <div
+                  className="absolute inset-0 rounded-3xl pointer-events-none"
+                  style={{ background: `linear-gradient(135deg, ${formGlowFrom}18, transparent 45%, ${formGlowTo}14)` }}
+                />
+
+                <button
+                  type="button"
+                  onClick={closeServiceForm}
+                  className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full border border-white/10 bg-white/[0.04] flex items-center justify-center text-white/45 hover:text-white/90 hover:border-white/20 transition-all duration-200 active:scale-90"
+                  aria-label="Cerrar formulario"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-4 h-4">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+
+                <div className="relative z-10 flex flex-col gap-6">
+                  <div className="flex flex-col gap-3 pr-10">
+                    <p
+                      className="text-[8px] md:text-[9px] uppercase tracking-[0.5em]"
+                      style={{ color: formGlowFrom }}
+                    >
+                      Solicitud de servicio
+                    </p>
+                    <h2 className="text-white text-3xl md:text-4xl font-extralight tracking-tight leading-tight">
+                      Cuéntanos qué necesitas
+                    </h2>
+                    <p className="text-white/40 text-sm md:text-base font-light leading-relaxed">
+                      Completa tu información y nuestro equipo revisará tu solicitud para identificar la mejor solución.
+                    </p>
+
+                    {formData.service && (
+                      <div className="flex flex-col gap-3">
+                        <div
+                          className="w-fit rounded-full border px-4 py-2 text-[10px] uppercase tracking-[0.25em]"
+                          style={{
+                            borderColor: `${formGlowFrom}33`,
+                            background: `${formGlowFrom}18`,
+                            color: formGlowFrom,
+                          }}
+                        >
+                          Plan elegido: {formData.service}
+                        </div>
+
+                        {currentService && (
+                          <div
+                            className="w-fit max-w-full rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
+                            style={{
+                              borderColor: `${formGlowFrom}26`,
+                              background: `${formGlowFrom}10`,
+                            }}
+                          >
+                            <div className="flex items-baseline gap-1.5 shrink-0">
+                              <span className="text-[9px] uppercase tracking-[0.3em] text-white/35">
+                                Desde
+                              </span>
+                              <span
+                                className="text-xl font-light"
+                                style={{ color: formGlowFrom }}
+                              >
+                                ${currentService.price}
+                              </span>
+                              <span className="text-white/30 text-[10px] font-light">/mes</span>
+                            </div>
+
+                            <div className="hidden sm:block w-[1px] h-6 bg-white/10" />
+
+                            <p className="text-white/35 text-xs font-light leading-relaxed">
+                              Precio referencial según las necesidades del proyecto.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleServiceSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">Nombre completo</label>
+                      <input
+                        type="text"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleFormChange}
+                        required
+                        disabled={isSubmitting}
+                        placeholder="Ej: Juan Pérez"
+                        className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/20 outline-none focus:border-[var(--form-glow-from)] focus:bg-white/[0.06] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">Correo</label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleFormChange}
+                        required
+                        disabled={isSubmitting}
+                        placeholder="cliente@email.com"
+                        className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/20 outline-none focus:border-[var(--form-glow-from)] focus:bg-white/[0.06] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">WhatsApp / Teléfono</label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleFormChange}
+                        required
+                        disabled={isSubmitting}
+                        placeholder="Ej: +1 809 000 0000"
+                        className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/20 outline-none focus:border-[var(--form-glow-from)] focus:bg-white/[0.06] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">Nombre del negocio</label>
+                      <input
+                        type="text"
+                        name="businessName"
+                        value={formData.businessName}
+                        onChange={handleFormChange}
+                        placeholder="Ej: Horizon Store"
+                        className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/20 outline-none focus:border-[var(--form-glow-from)] focus:bg-white/[0.06] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-2 md:col-span-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">Plan seleccionado</label>
+                      <select
+                        name="service"
+                        value={formData.service}
+                        onChange={handleFormChange}
+                        required
+                        disabled={isSubmitting}
+                        className="rounded-2xl border border-white/10 bg-[#08080c] px-4 py-3 text-sm text-white outline-none focus:border-[var(--form-glow-from)] focus:bg-[#0d0d14] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <option value="">Selecciona un plan</option>
+                        {services.map((service) => (
+                          <option key={service.title} value={service.title}>
+                            {service.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-2 md:col-span-2">
+                      <label className="text-[9px] uppercase tracking-[0.3em] text-white/35">Mensaje</label>
+                      <textarea
+                        name="message"
+                        value={formData.message}
+                        onChange={handleFormChange}
+                        required
+                        disabled={isSubmitting}
+                        rows={5}
+                        placeholder="Cuéntanos qué proceso deseas automatizar, qué necesitas mejorar y qué resultado esperas lograr..."
+                        className="resize-none rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-white/20 outline-none focus:border-[var(--form-glow-from)] focus:bg-white/[0.06] transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                      />
+                    </div>
+
+                    {formStatus && (
+                      <div
+                        className="md:col-span-2 rounded-2xl border px-4 py-3 text-xs font-light"
+                        style={{
+                          borderColor: `${formGlowFrom}33`,
+                          background: `${formGlowFrom}18`,
+                          color: formGlowFrom,
+                        }}
+                      >
+                        {formStatus}
+                      </div>
+                    )}
+
+                    <div className="md:col-span-2 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between pt-2">
+                      <p className="text-white/25 text-[11px] font-light leading-relaxed">
+                        Usaremos esta información para entender mejor tu negocio y preparar una recomendación inicial.
+                      </p>
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting || isSubmitSuccessful}
+                        className="relative shrink-0 px-8 py-3 rounded-full overflow-hidden active:scale-95 transition-transform disabled:cursor-not-allowed disabled:opacity-80"
+                      >
+                        <div className="absolute inset-0 rounded-full opacity-90" style={{ background: `linear-gradient(to right, ${formGlowFrom}, ${formGlowTo})` }} />
+                        <span className="relative z-10 whitespace-nowrap text-[10px] uppercase tracking-[0.3em] text-white font-light">
+                          {isSubmitting ? "Enviando..." : isSubmitSuccessful ? "Solicitud enviada" : "Enviar solicitud"}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       <ServicesToast visible={servicesVisible} />
     </main>
   );
