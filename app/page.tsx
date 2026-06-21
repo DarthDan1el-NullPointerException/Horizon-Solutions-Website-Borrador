@@ -514,14 +514,15 @@ function ServicesToast({ visible }: { visible: boolean }) {
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
+          initial={{ opacity: 0, x: -30, scale: 0.95 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: -20, scale: 0.95 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] w-[90vw] max-w-sm pointer-events-auto"
+          className="fixed top-8 left-8 z-[200] w-[90vw] max-w-sm md:max-w-md pointer-events-auto"
+
         >
           <div
-            className="relative rounded-2xl px-5 py-4 flex flex-col gap-2 overflow-hidden"
+            className="relative rounded-2xl px-7 py-6 flex flex-col gap-3 overflow-hidden"
             style={{
               background: 'rgba(8,8,14,0.85)',
               backdropFilter: 'blur(24px)',
@@ -533,14 +534,14 @@ function ServicesToast({ visible }: { visible: boolean }) {
 
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#6366F1]/20 to-[#22D3EE]/20 border border-[#6366F1]/30 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5 text-[#22D3EE]">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6366F1]/20 to-[#22D3EE]/20 border border-[#6366F1]/30 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-5 h-5 text-[#22D3EE]">
                     <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
                   </svg>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-white/80 text-[11px] font-light tracking-wide">Precios orientativos</p>
-                  <p className="text-white/35 text-[10px] font-light leading-snug">
+                  <p className="text-white/80 text-sm font-light tracking-wide">Precios orientativos</p>
+                  <p className="text-white/35 text-xs font-light leading-relaxed">
                   Los precios mostrados son una base referencial.{" "}
                   <span className="text-[#22D3EE]/70 font-normal">Tu plan puede costar menos</span>{" "}
                    si tus necesidades son menores, o ajustarse si requieres más alcance.
