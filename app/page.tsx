@@ -71,15 +71,15 @@ const services = [
         <path d="M8 10h8M8 14h5"/>
       </svg>
     ),
-    tag: "Más popular",
-    title: "Automatización de DMs",
-    subtitle: "Instagram & Redes Sociales",
-    desc: "Responde mensajes directos al instante, filtra clientes interesados y guía prospectos hacia la venta sin estar conectado.",
-    benefits: ["Respuestas inmediatas 24/7", "Filtro de clientes calificados", "Flujos personalizados por intención"],
-    price: "50",
-    setup: "70",
+    tag: null,
+    title: "Plan Inicio",
+    subtitle: "PYMEs comenzando con automatización",
+    desc: "DMs y comentarios básicos automatizados, ideal para dar tus primeros pasos en automatización sin complicarte.",
+    benefits: ["Hasta 1,500 conversaciones/mes", "Entrega en 7 días hábiles", "DMs + Comentarios básicos"],
+    price: "130",
+    setup: "400",
     glowFrom: "#6366F1",
-    glowTo: "#818CF8"
+    glowTo: "#818CF8",
   },
   {
     icon: (
@@ -91,13 +91,13 @@ const services = [
         <polyline points="10 9 9 9 8 9"/>
       </svg>
     ),
-    tag: null,
-    title: "Reportes Automáticos",
-    subtitle: "Semanales & A medida",
-    desc: "Recibe cada semana un resumen claro de tu negocio: métricas, tendencias y alertas generado y enviado sin intervención humana.",
-    benefits: ["Envío automático por email o WhatsApp", "Métricas clave de tu negocio", "Dashboard visual simple"],
-    price: "35",
-    setup: "50",
+    tag: "Más popular",
+    title: "Plan Crecimiento",
+    subtitle: "Negocios con volumen medio en redes",
+    desc: "DMs, comentarios avanzados y una integración para llevar tu atención al cliente al siguiente nivel.",
+    benefits: ["Hasta 5,000 conversaciones/mes", "Entrega en 10 días hábiles", "DMs + Comentarios avanzados + 1 integración"],
+    price: "200",
+    setup: "600",
     glowFrom: "#22D3EE",
     glowTo: "#06B6D4",
   },
@@ -108,12 +108,12 @@ const services = [
       </svg>
     ),
     tag: null,
-    title: "Agente de Llamadas",
-    subtitle: "Atención telefónica IA",
-    desc: "Un agente inteligente que responde llamadas, da información, agenda citas y escala a humano solo cuando es necesario.",
-    benefits: ["Nunca pierdes una llamada", "Agendamiento automático", "Escalado inteligente a tu equipo"],
-    price: "75",
-    setup: "100",
+    title: "Plan Pro",
+    subtitle: "Empresas con alto volumen y necesidades complejas",
+    desc: "DMs, comentarios, publicaciones y tres integraciones para una operación completamente automatizada.",
+    benefits: ["Hasta 15,000 conversaciones/mes", "Entrega en 14 días hábiles", "DMs + Comentarios + Publicaciones + 3 integraciones"],
+    price: "320",
+    setup: "900",
     glowFrom: "#A78BFA",
     glowTo: "#6366F1",
   },
@@ -296,8 +296,99 @@ function ServiceCard({ service, index }: { service: typeof services[0]; index: n
     </motion.div>
   );
 }
+const aboutCards = [
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3"/>
+      </svg>
+    ),
+    title: "Entendemos tu negocio",
+    subtitle: "No plantillas, no scripts sueltos",
+    desc: "Diseñamos asistentes de inteligencia artificial entrenados con la información de tu empresa para que respondan con contexto, precisión y utilidad real.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    ),
+    title: "Menos promesas, más resultados",
+    subtitle: "Hecho para durar",
+    desc: "Nos enfocamos en crear herramientas que funcionen en el mundo real, ayudando a automatizar procesos y mejorar la atención a tus clientes.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    ),
+    title: "Comprometidos con tu éxito",
+    subtitle: "Equipo joven, técnico, cercano",
+    desc: "La tecnología es solo una parte de la ecuación. Nuestro equipo te acompaña, optimiza y mejora cada solución para que evolucione junto a tu negocio.",
+  },
+];
+
+function AboutCarousel() {
+  const [current, setCurrent] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
+  const prev = () => setCurrent((c) => (c - 1 + aboutCards.length) % aboutCards.length);
+  const next = () => setCurrent((c) => (c + 1) % aboutCards.length);
+
+  const handleTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const handleTouchMove  = (e: React.TouchEvent) => { touchEndX.current = e.touches[0].clientX; };
+  const handleTouchEnd   = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 40) diff > 0 ? next() : prev();
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  const c = aboutCards[current];
+
+  return (
+    <div className="flex flex-col gap-4 w-full">
+      <div onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className="overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="relative rounded-2xl border border-white/[0.10] bg-black/60 backdrop-blur-xl p-6 flex flex-col gap-3 text-center items-center"
+          >
+            <div className="text-[#22D3EE]/70 mb-1">{c.icon}</div>
+            <p className="text-xl font-extralight bg-gradient-to-r from-[#6366F1] to-[#22D3EE] bg-clip-text text-transparent leading-snug">{c.title}</p>
+            <p className="text-white/90 text-[10px] uppercase tracking-[0.2em] font-light leading-tight">{c.subtitle}</p>
+            <p className="text-white/60 text-xs font-light leading-relaxed">{c.desc}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="flex items-center justify-center gap-5">
+        <button onClick={prev} className="w-8 h-8 rounded-full border border-white/10 bg-white/[0.03] flex items-center justify-center text-white/40 active:scale-90 transition-transform">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div className="flex items-center gap-2">
+          {aboutCards.map((_, i) => (
+            <button key={i} onClick={() => setCurrent(i)} className="h-[6px] rounded-full transition-all duration-300"
+              style={{ width: i === current ? '18px' : '6px', background: i === current ? 'linear-gradient(to right, #6366F1, #22D3EE)' : 'rgba(255,255,255,0.15)' }} />
+          ))}
+        </div>
+        <button onClick={next} className="w-8 h-8 rounded-full border border-white/10 bg-white/[0.03] flex items-center justify-center text-white/40 active:scale-90 transition-transform">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function MobileCarousel() {
+
   const [current, setCurrent] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
@@ -399,6 +490,89 @@ function MobileCarousel() {
   );
 }
 
+
+function ServicesToast({ visible }: { visible: boolean }) {
+  const [show, setShow] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (visible && !dismissed) {
+      const t = setTimeout(() => setShow(true), 400);
+      return () => clearTimeout(t);
+    } else {
+      setShow(false);
+    }
+  }, [visible, dismissed]);
+
+  useEffect(() => {
+    if (!show) return;
+    const t = setTimeout(() => setShow(false), 25500);
+    return () => clearTimeout(t);
+  }, [show]);
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.95 }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] w-[90vw] max-w-sm pointer-events-auto"
+        >
+          <div
+            className="relative rounded-2xl px-5 py-4 flex flex-col gap-2 overflow-hidden"
+            style={{
+              background: 'rgba(8,8,14,0.85)',
+              backdropFilter: 'blur(24px)',
+              boxShadow: 'inset 0 0 0 1px rgba(99,102,241,0.25), 0 8px 32px rgba(0,0,0,0.5)',
+            }}
+          >
+            {/* Glow top */}
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#6366F1]/60 to-transparent" />
+
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#6366F1]/20 to-[#22D3EE]/20 border border-[#6366F1]/30 flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5 text-[#22D3EE]">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>
+                  </svg>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-white/80 text-[11px] font-light tracking-wide">Precios orientativos</p>
+                  <p className="text-white/35 text-[10px] font-light leading-snug">
+                  Los precios mostrados son una base referencial.{" "}
+                  <span className="text-[#22D3EE]/70 font-normal">Tu plan puede costar menos</span>{" "}
+                   si tus necesidades son menores, o ajustarse si requieres más alcance.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => { setShow(false); setDismissed(true); }}
+                className="text-white/20 hover:text-white/60 transition-colors shrink-0 mt-0.5"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-3.5 h-3.5">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            {/* Barra de progreso */}
+            <motion.div
+              className="absolute bottom-0 left-0 h-[2px] rounded-full"
+              style={{ background: 'linear-gradient(to right, #6366F1, #22D3EE)' }}
+              initial={{ width: '100%' }}
+              animate={{ width: '0%' }}
+              transition={{ duration: 25, ease: 'linear' }}
+            />
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+
 // ── Home ──────────────────────────────────────────────────────────────────────
 export default function Home() {
   const { scrollYProgress } = useScroll();
@@ -406,7 +580,10 @@ export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedTech, setSelectedTech] = useState<any>(null);
+  const [servicesVisible, setServicesVisible] = useState(false);
 
+
+  
   useEffect(() => {
     setIsMounted(true);
     if (window.scrollY === 0) window.scrollTo(0, 0.1);
@@ -419,6 +596,9 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+
+  
+
   const mobileHeroLinksOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0]);
   const mobileHeroLinksDisplay = useTransform(scrollYProgress, [0, 0.05, 0.06], ['flex', 'flex', 'none']);
   const mobileBtnOpacity = useTransform(scrollYProgress, [0.06, 0.09], [0, 1]);
@@ -426,18 +606,23 @@ export default function Home() {
   const desktopNavOpacity = useTransform(scrollYProgress, [0, 0.07], [1, 0]);
   const desktopNavDisplay = useTransform(scrollYProgress, [0, 0.07, 0.08], ['flex', 'flex', 'none']);
 
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.08], [1, 0]);
-  const heroScale = useTransform(scrollYProgress, [0, 0.08], [1, 0.9]);
-  const heroDisplay = useTransform(scrollYProgress, [0, 0.08, 0.09], ['flex', 'flex', 'none']);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0]);
+  const heroScale = useTransform(scrollYProgress, [0, 0.05], [1, 0.9]);
+  const heroDisplay = useTransform(scrollYProgress, [0, 0.05, 0.06], ['flex', 'flex', 'none']);
 
-  const galaxyOpacity = useTransform(scrollYProgress, [0.08, 0.18, 0.52, 0.60], [0, 1, 1, 0]);
-  const techTextOpacity = useTransform(scrollYProgress, [0.15, 0.28, 0.48, 0.56], [0, 1, 1, 0]);
-  const techMovement = useTransform(scrollYProgress, [0.15, 0.28], [-20, 0]);
+  // Quiénes Somos
+  const aboutOpacity = useTransform(scrollYProgress, [0.06, 0.10, 0.17, 0.19], [0, 1, 1, 0]);
+  const aboutY = useTransform(scrollYProgress, [0.06, 0.10], [50, 0]);
+  const aboutDisplay = useTransform(scrollYProgress, [0, 0.059, 0.06, 0.191, 0.192], ['none', 'none', 'flex', 'flex', 'none']);
+
+  const galaxyOpacity = useTransform(scrollYProgress, [0.20, 0.28, 0.55, 0.62], [0, 1, 1, 0]);
+  const techTextOpacity = useTransform(scrollYProgress, [0.25, 0.35, 0.50, 0.58], [0, 1, 1, 0]);
+  const techMovement = useTransform(scrollYProgress, [0.25, 0.35], [-20, 0]);
 
 // Competencia — que desaparezca más rápido
-const problemOpacity = useTransform(scrollYProgress, [0.58, 0.68, 0.75, 0.80], [0, 1, 1, 0]);
-const problemY = useTransform(scrollYProgress, [0.58, 0.68], [60, 0]);
-const problemDisplay = useTransform(scrollYProgress, [0, 0.57, 0.58, 0.801, 0.802], ['none', 'none', 'flex', 'flex', 'none']);
+const problemOpacity = useTransform(scrollYProgress, [0.62, 0.68, 0.75, 0.80], [0, 1, 1, 0]);
+const problemY = useTransform(scrollYProgress, [0.62, 0.68], [60, 0]);
+const problemDisplay = useTransform(scrollYProgress, [0, 0.619, 0.62, 0.801, 0.802], ['none', 'none', 'flex', 'flex', 'none']);
 
 // Servicios que empiece DESPUES de que competencia ya se fue
 const servicesOpacity = useTransform(scrollYProgress, [0.85, 0.90, 0.94, 0.96], [0, 1, 1, 0]);
@@ -448,10 +633,16 @@ const servicesDisplay = useTransform(scrollYProgress, [0, 0.84, 0.85, 0.961, 0.9
 const footerOpacity = useTransform(scrollYProgress, [0.97, 1.0], [0, 1]);
 const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', 'none', 'flex']);
 
+useEffect(() => {
+  return servicesOpacity.on("change", (v) => {
+    setServicesVisible(v > 0.5);
+  });
+}, [servicesOpacity])
+
   const navLinks = [
     { name: 'Inicio', href: '#' },
-    { name: 'Servicios', href: '#servicios-detalle' },
-    { name: 'Quiénes Somos', href: '#nosotros' },
+    { name: 'Servicios', href: '#servicios-detalle-anchor' },
+    { name: 'Quiénes Somos', href: '#about-anchor' },
     { name: 'Contáctanos', href: '#contacto' },
   ];
 
@@ -500,7 +691,7 @@ const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', '
       </nav>
 
       {/* BLOQUE FIXED */}
-      <div className="relative min-h-[1200vh] z-[10]">
+      <div className="relative min-h-[1400vh] z-[10]">
 
         <motion.div style={{ opacity: galaxyOpacity }} className="fixed inset-0 z-10 pointer-events-none">
           <GalaxyBackground onNodeClick={(tech) => setSelectedTech(tech)} />
@@ -526,6 +717,100 @@ const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', '
             </button>
           </motion.div>
         </motion.section>
+
+         <section id="about-anchor" className="relative h-[1vh] pointer-events-none" />
+
+         {/* QUIÉNES SOMOS */}
+        <motion.section
+          style={{ opacity: aboutOpacity, y: aboutY, display: aboutDisplay }}
+          className="fixed inset-0 z-[55] flex items-center justify-center px-6 overflow-y-auto"
+        >
+          <div className="w-full max-w-5xl mx-auto px-4 md:px-6 flex flex-col items-center justify-center text-center">
+
+            <div className="text-center mb-8 md:mb-12 select-none">
+              <p className="text-[8px] md:text-[9px] uppercase tracking-[0.5em] text-[#22D3EE]/50 mb-4">Quiénes Somos</p>
+              <h3 className="text-white text-2xl sm:text-3xl md:text-4xl xl:text-5xl font-extralight tracking-tight leading-[1.2] max-w-3xl mx-auto px-2">
+                Tecnología que trabaja<br className="hidden md:block"/>
+                <span className="bg-gradient-to-r from-[#6366F1] to-[#22D3EE] bg-clip-text text-transparent font-light italic"> para tu negocio, no al revés</span>
+              </h3>
+            </div>
+
+            {/* Móvil: carrusel */}
+            <div className="md:hidden w-full pointer-events-auto">
+              <AboutCarousel />
+            </div>
+
+            {/* Desktop: grid */}
+            <div className="hidden md:grid md:grid-cols-3 gap-4 md:gap-5 pointer-events-auto">
+
+              {/* Card 1 */}
+              <div className="relative rounded-2xl border border-white/[0.10] bg-black/60 backdrop-blur-xl p-6 flex flex-col gap-3 text-center items-center">
+                <div className="text-[#22D3EE]/70 mb-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3"/>
+                  </svg>
+                </div>
+                <p className="text-xl md:text-2xl font-extralight bg-gradient-to-r from-[#6366F1] to-[#22D3EE] bg-clip-text text-transparent leading-snug">Entendemos tu negocio</p>
+                <p className="text-white/90 text-[10px] md:text-[11px] uppercase tracking-[0.2em] font-light leading-tight">No plantillas, no scripts sueltos</p>
+                <p className="text-white/60 text-xs md:text-sm font-light leading-relaxed">
+                  Diseñamos asistentes de inteligencia artificial entrenados con la información de tu empresa para que respondan con contexto, precisión y utilidad real.
+                </p>
+              </div>
+
+              {/* Card 2 */}
+              <div className="relative rounded-2xl border border-white/[0.10] bg-black/60 backdrop-blur-xl p-6 flex flex-col gap-3 text-center items-center">
+                <div className="text-[#22D3EE]/70 mb-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                  </svg>
+                </div>
+                <p className="text-xl md:text-2xl font-extralight bg-gradient-to-r from-[#6366F1] to-[#22D3EE] bg-clip-text text-transparent leading-snug">Menos promesas, más resultados</p>
+                <p className="text-white/90 text-[10px] md:text-[11px] uppercase tracking-[0.2em] font-light leading-tight">Hecho para durar</p>
+                <p className="text-white/60 text-xs md:text-sm font-light leading-relaxed">
+                  Nos enfocamos en crear herramientas que funcionen en el mundo real, ayudando a automatizar procesos y mejorar la atención a tus clientes.
+                </p>
+              </div>
+
+              {/* Card 3 */}
+              <div className="relative rounded-2xl border border-white/[0.10] bg-black/60 backdrop-blur-xl p-6 flex flex-col gap-3 text-center items-center">
+                <div className="text-[#22D3EE]/70 mb-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-7 h-7">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </div>
+                <p className="text-xl md:text-2xl font-extralight bg-gradient-to-r from-[#6366F1] to-[#22D3EE] bg-clip-text text-transparent leading-snug">Comprometidos con tu éxito</p>
+                <p className="text-white/90 text-[10px] md:text-[11px] uppercase tracking-[0.2em] font-light leading-tight">Equipo joven, técnico, cercano</p>
+                <p className="text-white/60 text-xs md:text-sm font-light leading-relaxed">
+                  La tecnología es solo una parte de la ecuación. Nuestro equipo te acompaña, optimiza y mejora cada solución para que evolucione junto a tu negocio.
+                </p>
+              </div>
+
+            </div>
+
+            <p className="text-center text-white/65 text-sm md:text-base font-light leading-relaxed max-w-xl mx-auto mt-8 md:mt-10">
+              Ayudamos a empresas en República Dominicana y Latinoamérica a automatizar su atención al cliente con tecnología que entiende el contexto real de cada conversación.
+            </p>
+
+            {/* Frase de cierre emocional */}
+            <p className="text-center text-white/40 text-sm md:text-base font-extralight italic leading-relaxed mt-4 max-w-md mx-auto">
+              "No vendemos tecnología. Resolvemos lo que te quita el sueño."
+            </p>
+
+            {/* CTA */}
+            <a
+              href="#servicios-detalle-anchor"
+              className="mt-8 inline-flex items-center gap-3 px-8 py-3 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/50 hover:text-white/90 text-[10px] uppercase tracking-[0.4em] transition-all duration-300 pointer-events-auto"
+            >
+              Conoce nuestros servicios
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-4 h-4">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </a>
+
+          </div>
+        </motion.section>
+
+
 
         {/* TECNOLOGÍAS */}
         <section id="servicios" className="relative h-[150vh] w-full">
@@ -583,6 +868,7 @@ const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', '
           style={{ opacity: servicesOpacity, y: servicesY, display: servicesDisplay }}
           className="fixed inset-0 z-[65] flex items-center justify-center px-6"
         >
+          <div id="servicios-detalle-anchor" className="absolute top-0 w-full h-1" />
           <div className="w-full max-w-6xl mx-auto flex flex-col">
             <div className="text-center mb-6 md:mb-10 select-none pointer-events-none">
               <p className="text-[8px] md:text-[9px] uppercase tracking-[0.5em] text-[#22D3EE]/50 mb-3">Lo que hacemos</p>
@@ -658,7 +944,6 @@ const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', '
           </div>
         </motion.section>
 
-        <section className="relative h-[160vh] pointer-events-none" />
 
         {/* FOOTER */}
         <motion.footer
@@ -753,6 +1038,7 @@ const footerDisplay = useTransform(scrollYProgress, [0, 0.969, 0.97], ['none', '
           </>
         )}
       </AnimatePresence>
+      <ServicesToast visible={servicesVisible} />
     </main>
   );
 }
