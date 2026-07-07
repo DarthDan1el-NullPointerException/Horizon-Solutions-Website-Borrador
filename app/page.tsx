@@ -659,8 +659,8 @@ export default function Home() {
     try {
       console.log("Solicitud de servicio lista para backend:", serviceRequestPayload);
 
-      // TODO BACKEND:
-      // Reemplazar el console.log por el fetch real hacia la API.
+      // BACKEND:
+      // Reemplazar 
 
       await new Promise((resolve) => setTimeout(resolve, 700));
 
@@ -732,11 +732,20 @@ useEffect(() => {
   });
 }, [servicesOpacity])
 
+  const scrollToProgress = (progress: number) => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+    window.scrollTo({
+      top: maxScroll * progress,
+      behavior: "smooth",
+    });
+  };
+
   const navLinks = [
-    { name: 'Inicio', href: '#' },
-    { name: 'Servicios', href: '#servicios-detalle-anchor' },
-    { name: 'Quiénes Somos', href: '#about-anchor' },
-    { name: 'Contáctanos', href: '#contacto' },
+    { name: 'Inicio', progress: 0 },
+    { name: 'Servicios', progress: 0.90 },
+    { name: 'Quiénes Somos', progress: 0.10 },
+    { name: 'Contáctanos', progress: 1 },
   ];
 
   const currentService = services.find((service) => service.title === formData.service);
@@ -768,7 +777,14 @@ useEffect(() => {
         <div className="md:hidden w-full flex justify-center items-center pointer-events-auto">
           <motion.div style={{ opacity: mobileHeroLinksOpacity, display: mobileHeroLinksDisplay }} className="flex items-center gap-4">
             {navLinks.map((link) => (
-              <a key={link.name} href={link.href} className="text-[6px] uppercase tracking-[0.2em] font-light text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">{link.name}</a>
+              <button
+                key={link.name}
+                type="button"
+                onClick={() => scrollToProgress(link.progress)}
+                className="text-[6px] uppercase tracking-[0.2em] font-light text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
+              >
+                {link.name}
+              </button>
             ))}
           </motion.div>
           <motion.button style={{ opacity: mobileBtnOpacity, display: mobileBtnDisplay }} className="absolute left-0 text-white/70 hover:text-white p-2 flex flex-col gap-1.5" onClick={() => setIsMenuOpen(!isMenuOpen)}>
@@ -782,7 +798,14 @@ useEffect(() => {
         <div className="hidden md:flex max-w-4xl mx-auto justify-center pointer-events-auto">
           <motion.div style={{ opacity: desktopNavOpacity, display: desktopNavDisplay }} className="flex items-center gap-12">
             {navLinks.map((link) => (
-              <a key={link.name} href={link.href} className="text-[9px] uppercase tracking-[0.4em] text-white/40 hover:text-white transition-all duration-300">{link.name}</a>
+              <button
+                key={link.name}
+                type="button"
+                onClick={() => scrollToProgress(link.progress)}
+                className="text-[9px] uppercase tracking-[0.4em] text-white/40 hover:text-white transition-all duration-300"
+              >
+                {link.name}
+              </button>
             ))}
           </motion.div>
         </div>
@@ -794,7 +817,17 @@ useEffect(() => {
               className="md:hidden absolute left-6 top-24 w-48 bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-6 flex flex-col gap-6 pointer-events-auto"
             >
               {navLinks.map((link) => (
-                <a key={link.name} href={link.href} onClick={() => setIsMenuOpen(false)} className="text-[10px] uppercase tracking-[0.4em] text-white/60 hover:text-white transition-colors">{link.name}</a>
+                <button
+                  key={link.name}
+                  type="button"
+                  onClick={() => {
+                    scrollToProgress(link.progress);
+                    setIsMenuOpen(false);
+                  }}
+                  className="text-left text-[10px] uppercase tracking-[0.4em] text-white/60 hover:text-white transition-colors"
+                >
+                  {link.name}
+                </button>
               ))}
             </motion.div>
           )}
@@ -821,7 +854,11 @@ useEffect(() => {
             </div>
           </div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.2, duration: 1 }}>
-            <button className="relative px-12 py-4 rounded-full active:scale-95 transition-transform overflow-visible pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => scrollToProgress(0.10)}
+              className="relative px-12 py-4 rounded-full active:scale-95 transition-transform overflow-visible pointer-events-auto"
+            >
               <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-[#6366F1]/30 via-[#22D3EE]/30 to-[#6366F1]/30 blur-2xl animate-pulse" />
               <div className="absolute inset-0 rounded-full bg-white/5 backdrop-blur-xl border border-white/10" />
               <span className="relative z-10 text-[10px] md:text-xs font-light tracking-[0.4em] uppercase text-white/90">Empieza ya</span>
@@ -908,15 +945,16 @@ useEffect(() => {
             </p>
 
             {/* CTA */}
-            <a
-              href="#servicios-detalle-anchor"
+            <button
+              type="button"
+              onClick={() => scrollToProgress(0.90)}
               className="mt-8 inline-flex items-center gap-3 px-8 py-3 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/50 hover:text-white/90 text-[10px] uppercase tracking-[0.4em] transition-all duration-300 pointer-events-auto"
             >
               Conoce nuestros servicios
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="w-4 h-4">
                 <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
-            </a>
+            </button>
 
           </div>
         </motion.section>
