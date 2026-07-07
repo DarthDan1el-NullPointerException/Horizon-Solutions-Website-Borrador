@@ -657,12 +657,17 @@ export default function Home() {
     };
 
     try {
-      console.log("Solicitud de servicio lista para backend:", serviceRequestPayload);
+      const response = await fetch("https://n8n.srv961452.hstgr.cloud/webhook-test/7d763a03-ed2b-43c2-be57-d189c70ef0b7", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(serviceRequestPayload),
+      });
 
-      // BACKEND:
-      // Reemplazar 
-
-      await new Promise((resolve) => setTimeout(resolve, 700));
+      if (!response.ok) {
+        throw new Error("Error al enviar la solicitud al webhook de n8n");
+      }
 
       setIsSubmitSuccessful(true);
       setFormStatus("Solicitud enviada correctamente. Nuestro equipo revisará la información y se pondrá en contacto próximamente.");
