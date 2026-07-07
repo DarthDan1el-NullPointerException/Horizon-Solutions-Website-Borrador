@@ -132,9 +132,9 @@ const initialFormData = {
 function Footer() {
   // Nota: Asegúrate de que 'socialLinks' llegue por props o esté definido globalmente.
   const socialLinks = {
-    tiktok: "https://tiktok.com/@tu_usuario",
-    instagram: "https://instagram.com/tu_usuario",
-    email: "mailto:contacto@tuempresa.com"
+    tiktok: "https://www.tiktok.com/@horizonsolutions.ai",
+    instagram: "https://www.instagram.com/horizonsolutionsai?igsh=MXRycG80OXV1eGpvZA==",
+    email: "horizonssolutions@gmail.com"
   };
 
   return (
