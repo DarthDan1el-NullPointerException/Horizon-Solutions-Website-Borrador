@@ -657,7 +657,7 @@ export default function Home() {
     };
 
     try {
-      const response = await fetch("https://n8n.srv961452.hstgr.cloud/webhook-test/8eb91817-1a0a-4f4d-b06f-1a4b8d482e3a", {
+      const response = await fetch("https://n8n.srv961452.hstgr.cloud/webhook/8eb91817-1a0a-4f4d-b06f-1a4b8d482e3a", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
